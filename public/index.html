@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SemesterLedger — self-hosted student finance: wallets, budgets, goals, splits and analytics.">
+<meta name="theme-color" content="#0f766e">
+<title>SemesterLedger — Student Finance</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Auth view -->
+<div id="auth-view" class="auth-wrap" hidden>
+  <section class="auth-card" aria-labelledby="auth-title">
+    <div class="brand brand-lg"><img src="/icon.svg" alt="" width="44" height="44"><div><strong>SemesterLedger</strong><span>Student finance, self-hosted</span></div></div>
+    <h1 id="auth-title">Welcome back</h1>
+    <p class="muted">Track wallets, budgets, goals and shared expenses for the whole semester.</p>
+    <div class="tabs" role="tablist" aria-label="Authentication">
+      <button role="tab" id="tab-login" aria-selected="true" class="tab is-active" type="button">Log in</button>
+      <button role="tab" id="tab-register" aria-selected="false" class="tab" type="button">Register</button>
+    </div>
+    <form id="login-form" novalidate>
+      <label for="login-email">Email</label>
+      <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password">
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit">Log in</button>
+    </form>
+    <form id="register-form" hidden novalidate>
+      <label for="reg-name">Full name</label>
+      <input id="reg-name" name="name" type="text" autocomplete="name" required placeholder="Your name">
+      <label for="reg-email">Email</label>
+      <input id="reg-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label for="reg-password">Password</label>
+      <input id="reg-password" name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters">
+      <p class="form-error" id="register-error" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+    </form>
+    <div class="demo-box">
+      <strong>Try the demo</strong>
+      <p class="muted small">demo@semesterledger.local / demo1234</p>
+      <button class="btn btn-ghost btn-block" id="demo-login" type="button">One-click demo login</button>
+    </div>
+    <button class="btn btn-link" id="auth-theme" type="button" aria-label="Toggle colour theme">Toggle theme</button>
+  </section>
+</div>
+
+<!-- App shell -->
+<div id="app-view" class="shell" hidden>
+  <aside class="sidebar" aria-label="Primary">
+    <div class="brand"><img src="/icon.svg" alt="" width="36" height="36"><div><strong>SemesterLedger</strong><span id="sidebar-user">Student</span></div></div>
+    <nav id="main-nav" aria-label="Main navigation">
+      <button type="button" class="nav-item is-active" data-screen="dashboard" aria-current="page"><span aria-hidden="true">▦</span> Dashboard</button>
+      <button type="button" class="nav-item" data-screen="transactions"><span aria-hidden="true">⇄</span> Transactions</button>
+      <button type="button" class="nav-item" data-screen="budgets"><span aria-hidden="true">◎</span> Budgets</button>
+      <button type="button" class="nav-item" data-screen="goals"><span aria-hidden="true">⬢</span> Goals</button>
+      <button type="button" class="nav-item" data-screen="subscriptions"><span aria-hidden="true">↻</span> Subscriptions</button>
+      <button type="button" class="nav-item" data-screen="groups"><span aria-hidden="true">⚥</span> Groups &amp; Splits</button>
+      <button type="button" class="nav-item" data-screen="analytics"><span aria-hidden="true">↗</span> Analytics</button>
+      <button type="button" class="nav-item" data-screen="import"><span aria-hidden="true">⇪</span> Import / Export</button>
+      <button type="button" class="nav-item" data-screen="settings"><span aria-hidden="true">⚙</span> Settings / Admin</button>
+    </nav>
+    <div class="sidebar-foot">
+      <button type="button" class="btn btn-ghost btn-block" id="theme-toggle" aria-label="Toggle colour theme">◐ Theme</button>
+      <button type="button" class="btn btn-ghost btn-block" id="logout-btn">Log out</button>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <div><h1 id="page-title">Dashboard</h1><p class="muted small" id="page-subtitle">Your semester money at a glance</p></div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="quick-add">+ Add transaction</button>
+        <span class="avatar" id="avatar" aria-hidden="true">S</span>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="screen-dashboard" class="screen is-active" aria-label="Dashboard"></section>
+      <section id="screen-transactions" class="screen" aria-label="Transactions" hidden></section>
+      <section id="screen-budgets" class="screen" aria-label="Budgets" hidden></section>
+      <section id="screen-goals" class="screen" aria-label="Goals" hidden></section>
+      <section id="screen-subscriptions" class="screen" aria-label="Subscriptions" hidden></section>
+      <section id="screen-groups" class="screen" aria-label="Groups and splits" hidden></section>
+      <section id="screen-analytics" class="screen" aria-label="Analytics" hidden></section>
+      <section id="screen-import" class="screen" aria-label="Import and export" hidden></section>
+      <section id="screen-settings" class="screen" aria-label="Settings and admin" hidden></section>
+    </main>
+    <footer class="footer muted small">SemesterLedger · Self-hosted · Your data stays on your server</footer>
+  </div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p id="confirm-text" class="muted"></p>
+    <div class="row end">
+      <button class="btn btn-ghost" value="cancel" type="submit">Cancel</button>
+      <button class="btn btn-danger" id="confirm-yes" value="confirm" type="submit">Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

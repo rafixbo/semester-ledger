@@ -1,0 +1,9 @@
+Date,Transaction Type,Amount (BDT),Counterparty,Transaction ID,Reference
+2026-09-02 10:14:22,Payment,1200.00,Local Grocery Store,BKX7A2M9P1Q,Weekly groceries
+2026-09-05 09:02:10,Payment,299.00,Streaming Service,BKX7B4N8R2T,Music subscription
+2026-09-07 18:45:31,Received Money,6000.00,Tuition Student,BKX7C6P3S5V,Tutoring payment
+2026-09-12 12:30:05,Mobile Recharge,500.00,Mobile Operator,BKX7D8Q5T7X,Data pack
+2026-09-20 11:15:44,Cash In,3000.00,Agent Point,BKX7E1R7V9Z,Allowance top-up
+2026-09-22 16:20:18,Payment,750.00,Bus Counter,BKX7F3S9X2B,Bus ticket
+2026-09-26 20:05:57,Send Money,800.00,Roommate,BKX7G5T2Z4D,Shared wifi share
+2026-09-29 08:40:12,Payment,350.00,Campus Canteen,BKX7H7V4B6F,Lunch

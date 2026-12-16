@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint and test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install (zero runtime dependencies; lockfile-aware)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --ignore-scripts
+          else
+            npm install --ignore-scripts
+          fi
+      - name: Lint (syntax, TODO/FIXME, secret-pattern checks)
+        run: npm run lint
+      - name: Test
+        run: npm test
+      - name: CLI smoke (version + doctor)
+        run: |
+          node src/cli.js version
+          node src/cli.js doctor
+
+  docker:
+    name: Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t semester-ledger:ci .
+      - name: Smoke-test the container health endpoint
+        run: |
+          docker run -d --name sl-ci -p 4321:4321 semester-ledger:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4321/api/health; then
+              echo "health OK"
+              docker rm -f sl-ci
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs sl-ci
+          docker rm -f sl-ci
+          exit 1

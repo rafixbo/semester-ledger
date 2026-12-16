@@ -1,0 +1,16 @@
+date,type,amount,wallet,category,note
+2026-09-01,income,25000.00,Bank,Scholarship,Semester scholarship disbursement
+2026-09-01,expense,8500.00,Bank,Housing,Hostel seat rent (September)
+2026-09-02,expense,1200.00,bKash,Food,Weekly groceries at local market
+2026-09-03,expense,450.00,Cash,Transport,Rickshaw and bus fares
+2026-09-05,expense,299.00,bKash,Subscriptions,Music streaming renewal
+2026-09-07,income,6000.00,bKash,Tutoring,Tuition payment from two students
+2026-09-08,expense,1800.00,Cash,Books,Physics and chemistry reference books
+2026-09-10,expense,650.00,Nagad,Food,Canteen lunches
+2026-09-12,expense,500.00,bKash,Mobile Recharge,Monthly data pack
+2026-09-15,expense,2200.00,Bank,Exam Fees,Semester exam registration fee
+2026-09-18,expense,950.00,Cash,Food,Tea stall and snacks with roommates
+2026-09-20,income,3000.00,Bank,Family Support,Monthly allowance from home
+2026-09-22,expense,750.00,bKash,Transport,Intercity bus ticket home
+2026-09-25,expense,1350.00,Nagad,Utilities,Shared electricity bill share
+2026-09-28,expense,400.00,Cash,Health,Pharmacy supplies

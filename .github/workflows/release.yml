@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    name: Test, package, publish image and GitHub release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install (zero runtime dependencies; lockfile-aware)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --ignore-scripts
+          else
+            npm install --ignore-scripts
+          fi
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm test
+      - name: Package source zip with checksums
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+          mkdir -p dist
+          git archive --format=zip --prefix="semester-ledger-${VERSION}/" \
+            -o "dist/semester-ledger-${VERSION}.zip" HEAD
+          cd dist
+          sha256sum "semester-ledger-${VERSION}.zip" > SHA256SUMS
+          cat SHA256SUMS
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository }}:latest
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/semester-ledger-*.zip
+            dist/SHA256SUMS
+          generate_release_notes: true

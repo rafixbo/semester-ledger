@@ -1,0 +1,23 @@
+services:
+  semester-ledger:
+    build: .
+    image: semester-ledger:latest
+    container_name: semester-ledger
+    restart: unless-stopped
+    ports:
+      - "4321:4321"
+    environment:
+      PORT: "4321"
+      DB_PATH: /data/semester-ledger.db
+      NODE_ENV: production
+    volumes:
+      - semester-ledger-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4321/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  semester-ledger-data:

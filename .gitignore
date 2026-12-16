@@ -1,0 +1,36 @@
+# Dependencies (this project has zero runtime dependencies, but keep it safe)
+node_modules/
+
+# Runtime data — never commit a live database or backups
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backups/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Build / release artifacts
+dist/
+release/
+*.zip
+SHA256SUMS
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
