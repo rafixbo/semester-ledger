@@ -107,6 +107,19 @@ const post = (p, body) => api(p, { method: "POST", body: JSON.stringify(body || 
 const put = (p, body) => api(p, { method: "PUT", body: JSON.stringify(body || {}) });
 const del = (p) => api(p, { method: "DELETE" });
 async function safe(promise, fallback) { try { return await promise; } catch (e) { return fallback; } }
+/* The transactions endpoint paginates (default 50, max 200 per page).
+   Screens that compute totals must walk every page, not just the first. */
+async function getAllTransactions() {
+  const all = [];
+  for (let page = 1; ; page++) {
+    const data = await get("/api/transactions?limit=200&page=" + page);
+    const rows = asArray(data, "transactions");
+    all.push(...rows);
+    const total = Number(data && data.total);
+    if (!rows.length || (Number.isFinite(total) && all.length >= total)) break;
+  }
+  return all;
+}
 
 async function loadWallets() {
   const data = await safe(get("/api/wallets"), {});
@@ -507,12 +520,13 @@ RENDERERS.transactions = async (el) => {
     [["q", "#f-q"], ["category", "#f-category"], ["type", "#f-type"], ["from", "#f-from"], ["to", "#f-to"]]
       .forEach(([key, sel]) => { const v = $(sel, el).value.trim(); if (v) params.set(key, v); });
     try {
-      const data = await get("/api/transactions" + (params.toString() ? "?" + params.toString() : ""));
+      params.set("limit", "200");
+      const data = await get("/api/transactions?" + params.toString());
       const rows = asArray(data, "transactions");
       const income = rows.filter((t) => String(t.type).toLowerCase() === "income").reduce((a, t) => a + Math.abs(minorOf(t)), 0);
       const expense = rows.filter((t) => String(t.type).toLowerCase() === "expense").reduce((a, t) => a + Math.abs(minorOf(t)), 0);
       results.innerHTML =
-        '<p class="muted small">' + rows.length + " transaction(s) · Income " + esc(money(income)) + " · Expenses " + esc(money(expense)) + " · Net " + esc(money(income - expense, { signed: true })) + "</p>" +
+        '<p class="muted small">Showing ' + rows.length + (Number(data.total) > rows.length ? " of " + Number(data.total) : "") + " transaction(s) · Income (shown) " + esc(money(income)) + " · Expenses (shown) " + esc(money(expense)) + " · Net (shown) " + esc(money(income - expense, { signed: true })) + "</p>" +
         (rows.length ? '<div class="list">' + rows.map((t) => txRow(t, true)).join("") + "</div>"
           : empty("No transactions match", "Try clearing filters, or add a new transaction above."));
       bindTxDeletes(results, loadList);
@@ -557,11 +571,11 @@ RENDERERS.transactions = async (el) => {
 RENDERERS.budgets = async (el) => {
   loading(el, 3);
   const [statusData, budgetsData, txData] = await Promise.all([
-    safe(get("/api/budgets/status"), {}), safe(get("/api/budgets"), {}), safe(get("/api/transactions"), {}),
+    safe(get("/api/budgets/status"), {}), safe(get("/api/budgets"), {}), safe(getAllTransactions(), []),
   ]);
   await Promise.all([loadWallets(), loadCategories()]);
   const budgets = budgetRows(statusData, budgetsData);
-  const transactions = asArray(txData, "transactions");
+  const transactions = txData;
   const monthIncome = transactions
     .filter((t) => String(t.type).toLowerCase() === "income" && monthKey(pick(t, ["date", "createdAt"], "")) === today().slice(0, 7))
     .reduce((a, t) => a + Math.abs(minorOf(t)), 0);
@@ -894,9 +908,8 @@ RENDERERS.groups = async (el) => {
 /* ---------- Analytics ---------- */
 RENDERERS.analytics = async (el) => {
   loading(el, 3);
-  const [overview, txData] = await Promise.all([safe(get("/api/analytics/overview"), {}), safe(get("/api/transactions"), {})]);
+  const [overview, transactions] = await Promise.all([safe(get("/api/analytics/overview"), {}), safe(getAllTransactions(), [])]);
   const ov = (overview && (overview.overview || overview)) || {};
-  const transactions = asArray(txData, "transactions");
   const series = Array.isArray(ov.monthly) && ov.monthly.length
     ? ov.monthly.map((m) => ({ label: pick(m, ["label", "month"], ""), income: minorOf(m, ["incomeMinor", "income"]), expense: minorOf(m, ["expenseMinor", "expense", "expensesMinor"]) }))
     : monthlySeries(transactions, 12);
@@ -1025,12 +1038,7 @@ RENDERERS.import = async (el) => {
   $("#backup-btn", el).addEventListener("click", async (e) => {
     e.target.disabled = true; e.target.textContent = "Preparing backup…";
     try {
-      const [wallets, transactions, budgets, goals, subscriptions, groups, categories] = await Promise.all([
-        safe(get("/api/wallets"), {}), safe(get("/api/transactions"), {}), safe(get("/api/budgets"), {}),
-        safe(get("/api/goals"), {}), safe(get("/api/subscriptions"), {}), safe(get("/api/groups"), {}),
-        safe(get("/api/categories"), {}),
-      ]);
-      const backup = { app: "SemesterLedger", exportedAt: new Date().toISOString(), user: state.user, wallets, transactions, budgets, goals, subscriptions, groups, categories };
+      const backup = await get("/api/export/backup.json");
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
